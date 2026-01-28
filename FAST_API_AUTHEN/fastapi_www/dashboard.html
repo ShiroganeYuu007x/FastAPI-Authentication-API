@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FastAPI Auth</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                🔐 FastAPI Auth
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="security.html" class="nav-link">Security Demo</a>
+                <div id="authLinks" class="nav-auth" style="display: none;">
+                    <a href="login.html" class="nav-link">Login</a>
+                    <a href="register.html" class="btn-nav">Register</a>
+                </div>
+                <div id="userLinks" class="nav-auth">
+                    <a href="dashboard.html" class="nav-link active">Dashboard</a>
+                    <button onclick="handleLogout()" class="btn-nav btn-logout">Logout</button>
+                </div>
+            </div>
+            <button class="nav-toggle" onclick="toggleMobileNav()">☰</button>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <section class="dashboard-section">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1><span class="page-icon">👋</span> Welcome, <span id="username">User</span>!</h1>
+                <p>จัดการบัญชีและดู token ของคุณได้ที่นี่</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Profile Card -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2>👤 Profile</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="profile-info">
+                            <div class="profile-item">
+                                <label>Email</label>
+                                <span id="profileEmail">-</span>
+                            </div>
+                            <div class="profile-item">
+                                <label>Username</label>
+                                <span id="profileUsername">-</span>
+                            </div>
+                            <div class="profile-item">
+                                <label>Status</label>
+                                <span id="profileStatus" class="status-badge">-</span>
+                            </div>
+                            <div class="profile-item">
+                                <label>Created</label>
+                                <span id="profileCreated">-</span>
+                            </div>
+                        </div>
+                        <button onclick="refreshProfile()" class="btn btn-secondary">
+                            🔄 Refresh Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Update Profile Card -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2>✏️ Update Profile</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="updateForm">
+                            <div class="form-group">
+                                <label for="newUsername">New Username</label>
+                                <input type="text" id="newUsername" placeholder="Enter new username">
+                            </div>
+                            <div id="updateMessage" class="message" style="display: none;"></div>
+                            <button type="submit" class="btn btn-primary">
+                                Update Username
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Token Display -->
+                <div class="dashboard-card full-width">
+                    <div class="card-header">
+                        <h2>🎫 Current Tokens</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="token-grid">
+                            <div class="token-item">
+                                <label>Access Token</label>
+                                <div class="token-value" id="accessTokenDisplay">-</div>
+                            </div>
+                            <div class="token-item">
+                                <label>Refresh Token</label>
+                                <div class="token-value" id="refreshTokenDisplay">-</div>
+                            </div>
+                        </div>
+                        <div class="token-actions">
+                            <button onclick="refreshAccessToken()" class="btn btn-secondary">
+                                🔄 Refresh Token
+                            </button>
+                            <button onclick="handleLogout()" class="btn btn-danger">
+                                🚪 Logout
+                            </button>
+                            <button onclick="logoutAll()" class="btn btn-danger">
+                                🚪 Logout All Devices
+                            </button>
+                        </div>
+                        <div id="tokenMessage" class="message" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- JWT Decoder -->
+                <div class="dashboard-card full-width">
+                    <div class="card-header">
+                        <h2>🔍 JWT Token Decoder</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="info-text">JWT (JSON Web Token) ประกอบด้วย 3 ส่วน: Header, Payload, และ Signature</p>
+
+                        <div class="jwt-visualizer">
+                            <div class="jwt-part jwt-header">
+                                <div class="jwt-part-title">📋 Header</div>
+                                <div class="jwt-part-content" id="jwtHeader">-</div>
+                            </div>
+                            <div class="jwt-separator">.</div>
+                            <div class="jwt-part jwt-payload">
+                                <div class="jwt-part-title">📦 Payload</div>
+                                <div class="jwt-part-content" id="jwtPayload">-</div>
+                            </div>
+                            <div class="jwt-separator">.</div>
+                            <div class="jwt-part jwt-signature">
+                                <div class="jwt-part-title">🔏 Signature</div>
+                                <div class="jwt-part-content" id="jwtSignature">-</div>
+                            </div>
+                        </div>
+
+                        <div class="jwt-decoded">
+                            <div class="jwt-decoded-item">
+                                <label>🕐 Token Type</label>
+                                <span id="jwtType">-</span>
+                            </div>
+                            <div class="jwt-decoded-item">
+                                <label>👤 User ID (sub)</label>
+                                <span id="jwtSub">-</span>
+                            </div>
+                            <div class="jwt-decoded-item">
+                                <label>📅 Issued At</label>
+                                <span id="jwtIat">-</span>
+                            </div>
+                            <div class="jwt-decoded-item">
+                                <label>⏰ Expires At</label>
+                                <span id="jwtExp">-</span>
+                            </div>
+                            <div class="jwt-decoded-item">
+                                <label>⏳ Time Remaining</label>
+                                <span id="jwtRemaining">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="dashboard-card danger-zone">
+                    <div class="card-header">
+                        <h2>⚠️ Danger Zone</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="warning-text">การดำเนินการนี้ไม่สามารถย้อนกลับได้</p>
+                        <button onclick="deactivateAccount()" class="btn btn-danger">
+                            🗑️ Deactivate Account
+                        </button>
+                        <div id="dangerMessage" class="message" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/shared.js"></script>
+    <script>
+        let jwtUpdateInterval = null;
+
+        // Auth guard - redirect if not logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAuth()) return;
+            loadDashboard();
+        });
+
+        async function loadDashboard() {
+            await refreshProfile();
+            displayTokens();
+            decodeAndDisplayJWT();
+        }
+
+        async function refreshProfile() {
+            try {
+                const { ok, data } = await apiCall('/users/me');
+                if (ok) {
+                    document.getElementById('username').textContent = data.username;
+                    document.getElementById('profileEmail').textContent = data.email;
+                    document.getElementById('profileUsername').textContent = data.username;
+                    document.getElementById('profileStatus').textContent = data.is_active ? 'Active' : 'Inactive';
+                    document.getElementById('profileStatus').className = `status-badge ${data.is_active ? 'active' : 'inactive'}`;
+                    document.getElementById('profileCreated').textContent = new Date(data.created_at).toLocaleDateString('th-TH');
+                } else if (data.detail === 'Could not validate credentials' || data.detail === 'Not authenticated') {
+                    clearTokens();
+                    window.location.href = 'login.html';
+                }
+            } catch (e) {
+                console.error('Failed to load profile:', e);
+            }
+        }
+
+        function displayTokens() {
+            const accessToken = getAccessToken();
+            const refreshToken = getRefreshToken();
+
+            document.getElementById('accessTokenDisplay').textContent = accessToken || '-';
+            document.getElementById('refreshTokenDisplay').textContent = refreshToken || '-';
+        }
+
+        function decodeAndDisplayJWT() {
+            const accessToken = getAccessToken();
+            if (!accessToken) return;
+
+            const decoded = decodeJWT(accessToken);
+            if (!decoded) return;
+
+            const { header, payload, signature } = decoded;
+
+            document.getElementById('jwtHeader').textContent = JSON.stringify(header, null, 2);
+            document.getElementById('jwtPayload').textContent = JSON.stringify(payload, null, 2);
+            document.getElementById('jwtSignature').textContent = signature.substring(0, 20) + '...';
+
+            document.getElementById('jwtType').textContent = payload.type || header.typ || 'JWT';
+            document.getElementById('jwtSub').textContent = payload.sub || '-';
+            document.getElementById('jwtIat').textContent = formatTimestamp(payload.iat);
+            document.getElementById('jwtExp').textContent = formatTimestamp(payload.exp);
+
+            function updateRemaining() {
+                document.getElementById('jwtRemaining').textContent = getTimeRemaining(payload.exp);
+            }
+            updateRemaining();
+
+            if (jwtUpdateInterval) clearInterval(jwtUpdateInterval);
+            jwtUpdateInterval = setInterval(updateRemaining, 1000);
+        }
+
+        // Update profile form
+        document.getElementById('updateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newUsername = document.getElementById('newUsername').value;
+            const msgDiv = document.getElementById('updateMessage');
+
+            if (!newUsername) {
+                msgDiv.textContent = 'Please enter a new username';
+                msgDiv.className = 'message error';
+                msgDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                const { ok, data } = await apiCall('/users/me', {
+                    method: 'PATCH',
+                    body: JSON.stringify({ username: newUsername })
+                });
+
+                if (ok) {
+                    msgDiv.textContent = 'Username updated successfully!';
+                    msgDiv.className = 'message success';
+                    await refreshProfile();
+                } else {
+                    msgDiv.textContent = data.detail || 'Update failed';
+                    msgDiv.className = 'message error';
+                }
+                msgDiv.style.display = 'block';
+            } catch (e) {
+                msgDiv.textContent = 'Connection error';
+                msgDiv.className = 'message error';
+                msgDiv.style.display = 'block';
+            }
+        });
+
+        async function refreshAccessToken() {
+            const refreshToken = getRefreshToken();
+            const msgDiv = document.getElementById('tokenMessage');
+
+            if (!refreshToken) {
+                msgDiv.textContent = 'No refresh token available';
+                msgDiv.className = 'message error';
+                msgDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                const { ok, data } = await apiCall('/auth/refresh', {
+                    method: 'POST',
+                    noAuth: true,
+                    body: JSON.stringify({ refresh_token: refreshToken })
+                });
+
+                if (ok) {
+                    saveTokens(data.access_token, refreshToken);
+                    displayTokens();
+                    decodeAndDisplayJWT();
+                    msgDiv.textContent = 'Access token refreshed!';
+                    msgDiv.className = 'message success';
+                } else {
+                    msgDiv.textContent = data.detail || 'Refresh failed';
+                    msgDiv.className = 'message error';
+                }
+                msgDiv.style.display = 'block';
+            } catch (e) {
+                msgDiv.textContent = 'Connection error';
+                msgDiv.className = 'message error';
+                msgDiv.style.display = 'block';
+            }
+        }
+
+        async function logoutAll() {
+            try {
+                await apiCall('/auth/logout-all', { method: 'POST' });
+                clearTokens();
+                window.location.href = 'index.html';
+            } catch (e) {
+                console.error('Logout all failed:', e);
+                clearTokens();
+                window.location.href = 'index.html';
+            }
+        }
+
+        async function deactivateAccount() {
+            if (!confirm('Are you sure you want to deactivate your account? This action cannot be easily undone.')) {
+                return;
+            }
+
+            const msgDiv = document.getElementById('dangerMessage');
+
+            try {
+                const { ok, data } = await apiCall('/users/me', { method: 'DELETE' });
+
+                if (ok) {
+                    msgDiv.textContent = 'Account deactivated. Redirecting...';
+                    msgDiv.className = 'message success';
+                    msgDiv.style.display = 'block';
+                    setTimeout(() => {
+                        clearTokens();
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    msgDiv.textContent = data.detail || 'Deactivation failed';
+                    msgDiv.className = 'message error';
+                    msgDiv.style.display = 'block';
+                }
+            } catch (e) {
+                msgDiv.textContent = 'Connection error';
+                msgDiv.className = 'message error';
+                msgDiv.style.display = 'block';
+            }
+        }
+
+        function toggleMobileNav() {
+            const navLinks = document.querySelector('.nav-links');
+            navLinks.classList.toggle('active');
+        }
+    </script>
+</body>
+
+</html>

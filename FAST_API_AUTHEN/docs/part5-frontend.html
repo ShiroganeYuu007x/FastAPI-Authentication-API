@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 5: Frontend & Testing - FastAPI Auth Documentation</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e4e4e7;
+            line-height: 1.8;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Navigation */
+        .nav {
+            background: #0f172a;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav a {
+            color: #10b981;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover {
+            background: #1e293b;
+        }
+
+        .nav a.active {
+            background: #10b981;
+            color: #0f172a;
+        }
+
+        /* Header */
+        h1 {
+            color: #10b981;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        h2 {
+            color: #f59e0b;
+            font-size: 1.8rem;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #334155;
+        }
+
+        h3 {
+            color: #3b82f6;
+            font-size: 1.4rem;
+            margin: 30px 0 15px 0;
+        }
+
+        h4 {
+            color: #a855f7;
+            font-size: 1.2rem;
+            margin: 25px 0 15px 0;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+
+        /* Code blocks */
+        .code-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .code-header {
+            background: #0f172a;
+            padding: 10px 15px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #334155;
+            border-bottom: none;
+        }
+
+        .code-filename {
+            color: #10b981;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #2563eb;
+        }
+
+        .copy-btn.copied {
+            background: #10b981;
+        }
+
+        pre {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 0 0 12px 12px;
+            overflow-x: auto;
+            border: 1px solid #334155;
+            border-top: none;
+            margin: 0;
+        }
+
+        code {
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #e4e4e7;
+        }
+
+        /* Inline code */
+        p code, li code {
+            background: #334155;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #f59e0b;
+        }
+
+        /* Mermaid diagrams */
+        .mermaid {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 15px 0 15px 25px;
+        }
+
+        li {
+            margin: 10px 0;
+            color: #cbd5e1;
+        }
+
+        /* Highlights */
+        .highlight {
+            background: linear-gradient(135deg, #1e3a5f 0%, #1e293b 100%);
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .warning {
+            background: linear-gradient(135deg, #5f3a1e 0%, #1e293b 100%);
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .success {
+            background: linear-gradient(135deg, #1e5f3a 0%, #1e293b 100%);
+            border-left: 4px solid #10b981;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        /* Card */
+        .card {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid #334155;
+        }
+
+        .card-title {
+            color: #10b981;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        /* File tree */
+        .file-tree {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: monospace;
+            margin: 20px 0;
+        }
+
+        .file-tree ul {
+            list-style: none;
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .file-tree > ul {
+            padding-left: 0;
+        }
+
+        .file-tree li {
+            margin: 5px 0;
+            color: #cbd5e1;
+        }
+
+        .file-tree .folder {
+            color: #f59e0b;
+        }
+
+        .file-tree .file {
+            color: #10b981;
+        }
+
+        /* Test result */
+        .test-result {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+
+        .test-result .success-text {
+            color: #10b981;
+        }
+
+        .test-result .error-text {
+            color: #ef4444;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid #334155;
+            color: #64748b;
+        }
+
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+        }
+
+        .page-nav a {
+            color: #10b981;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: #1e293b;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .page-nav a:hover {
+            background: #334155;
+        }
+
+        /* Summary box */
+        .summary-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid #10b981;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .summary-box h3 {
+            color: #10b981;
+            margin-top: 0;
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="nav">
+            <a href="part1-introduction.html">📚 Part 1: Introduction</a>
+            <a href="part2-jwt.html">🎫 Part 2: JWT</a>
+            <a href="part3-bcrypt.html">🔒 Part 3: Bcrypt</a>
+            <a href="part4-implementation.html">💻 Part 4: Implementation</a>
+            <a href="part5-frontend.html" class="active">🎨 Part 5: Frontend</a>
+        </nav>
+
+        <h1>🎨 Part 5: Frontend & Testing</h1>
+        <p class="subtitle">สร้าง Frontend สำหรับทดสอบ API และ API Testing</p>
+
+        <!-- Frontend Structure -->
+        <h2>📁 โครงสร้าง Frontend</h2>
+
+        <div class="file-tree">
+            <ul>
+                <li><span class="folder">📁 fastapi_www/</span>
+                    <ul>
+                        <li><span class="file">📄 index.html</span> - หน้าหลัก</li>
+                        <li><span class="folder">📁 css/</span>
+                            <ul>
+                                <li><span class="file">📄 style.css</span> - Styles</li>
+                            </ul>
+                        </li>
+                        <li><span class="folder">📁 js/</span>
+                            <ul>
+                                <li><span class="file">📄 app.js</span> - JavaScript Logic</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- HTML -->
+        <h2>📄 index.html</h2>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">index.html</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="th"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;FastAPI Auth Tester&lt;/title&gt;
+    &lt;link rel="stylesheet" href="css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="container"&gt;
+        &lt;h1&gt;🔐 FastAPI Auth Tester&lt;/h1&gt;
+
+        &lt;!-- API URL Config --&gt;
+        &lt;div class="config-bar"&gt;
+            &lt;label&gt;API URL:&lt;/label&gt;
+            &lt;input type="text" id="apiUrl" value="http://localhost:8000"&gt;
+            &lt;button class="btn-small" onclick="updateApiBase()"&gt;Update&lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;!-- Status Bar --&gt;
+        &lt;div class="status-bar"&gt;
+            &lt;div class="status-item"&gt;
+                &lt;div class="status-dot" id="serverStatus"&gt;&lt;/div&gt;
+                &lt;span&gt;Server: &lt;span id="serverStatusText"&gt;Checking...&lt;/span&gt;&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class="status-item"&gt;
+                &lt;div class="status-dot" id="authStatus"&gt;&lt;/div&gt;
+                &lt;span&gt;Auth: &lt;span id="authStatusText"&gt;Not logged in&lt;/span&gt;&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class="status-item"&gt;
+                &lt;span&gt;User: &lt;strong id="currentUser"&gt;-&lt;/strong&gt;&lt;/span&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;!-- Token Display --&gt;
+        &lt;div class="token-display" id="tokenDisplay" style="display: none;"&gt;
+            &lt;h3&gt;🎫 Current Tokens&lt;/h3&gt;
+            &lt;div class="token-item"&gt;
+                &lt;label&gt;Access Token:&lt;/label&gt;
+                &lt;div class="token-value" id="accessTokenDisplay"&gt;-&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="token-item"&gt;
+                &lt;label&gt;Refresh Token:&lt;/label&gt;
+                &lt;div class="token-value" id="refreshTokenDisplay"&gt;-&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;button class="btn-secondary" onclick="clearTokens()"&gt;Clear Tokens&lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;!-- JWT Decoder Section --&gt;
+        &lt;div class="security-section" id="jwtSection" style="display: none;"&gt;
+            &lt;h3&gt;🔍 JWT Token Decoder&lt;/h3&gt;
+            &lt;div class="jwt-visualizer"&gt;
+                &lt;div class="jwt-part jwt-header"&gt;
+                    &lt;div class="jwt-part-title"&gt;📋 Header&lt;/div&gt;
+                    &lt;div class="jwt-part-content" id="jwtHeader"&gt;-&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="jwt-separator"&gt;.&lt;/div&gt;
+                &lt;div class="jwt-part jwt-payload"&gt;
+                    &lt;div class="jwt-part-title"&gt;📦 Payload&lt;/div&gt;
+                    &lt;div class="jwt-part-content" id="jwtPayload"&gt;-&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="jwt-separator"&gt;.&lt;/div&gt;
+                &lt;div class="jwt-part jwt-signature"&gt;
+                    &lt;div class="jwt-part-title"&gt;🔏 Signature&lt;/div&gt;
+                    &lt;div class="jwt-part-content" id="jwtSignature"&gt;-&lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="jwt-decoded"&gt;
+                &lt;div class="jwt-decoded-item"&gt;
+                    &lt;label&gt;Token Type:&lt;/label&gt;
+                    &lt;span id="jwtType"&gt;-&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;div class="jwt-decoded-item"&gt;
+                    &lt;label&gt;User ID:&lt;/label&gt;
+                    &lt;span id="jwtSub"&gt;-&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;div class="jwt-decoded-item"&gt;
+                    &lt;label&gt;Expires:&lt;/label&gt;
+                    &lt;span id="jwtExp"&gt;-&lt;/span&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="grid"&gt;
+            &lt;!-- Register --&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;&lt;span class="method post"&gt;POST&lt;/span&gt; Register&lt;/h2&gt;
+                &lt;form id="registerForm"&gt;
+                    &lt;div class="form-group"&gt;
+                        &lt;label&gt;Email&lt;/label&gt;
+                        &lt;input type="email" id="regEmail" required&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-group"&gt;
+                        &lt;label&gt;Username&lt;/label&gt;
+                        &lt;input type="text" id="regUsername" required&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-group"&gt;
+                        &lt;label&gt;Password&lt;/label&gt;
+                        &lt;input type="password" id="regPassword" required&gt;
+                    &lt;/div&gt;
+                    &lt;button type="submit"&gt;Register&lt;/button&gt;
+                &lt;/form&gt;
+                &lt;div class="response-box" id="registerResponse"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Login --&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;&lt;span class="method post"&gt;POST&lt;/span&gt; Login&lt;/h2&gt;
+                &lt;form id="loginForm"&gt;
+                    &lt;div class="form-group"&gt;
+                        &lt;label&gt;Email&lt;/label&gt;
+                        &lt;input type="email" id="loginEmail" required&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-group"&gt;
+                        &lt;label&gt;Password&lt;/label&gt;
+                        &lt;input type="password" id="loginPassword" required&gt;
+                    &lt;/div&gt;
+                    &lt;button type="submit"&gt;Login&lt;/button&gt;
+                &lt;/form&gt;
+                &lt;div class="response-box" id="loginResponse"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Get Profile --&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;&lt;span class="method get"&gt;GET&lt;/span&gt; Get Profile&lt;/h2&gt;
+                &lt;button onclick="getProfile()"&gt;Get My Profile&lt;/button&gt;
+                &lt;div class="response-box" id="profileResponse"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Refresh Token --&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;&lt;span class="method post"&gt;POST&lt;/span&gt; Refresh Token&lt;/h2&gt;
+                &lt;button onclick="refreshToken()"&gt;Refresh Access Token&lt;/button&gt;
+                &lt;div class="response-box" id="refreshResponse"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Logout --&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;&lt;span class="method post"&gt;POST&lt;/span&gt; Logout&lt;/h2&gt;
+                &lt;button onclick="logout()"&gt;Logout&lt;/button&gt;
+                &lt;button class="btn-danger" onclick="logoutAll()"&gt;Logout All&lt;/button&gt;
+                &lt;div class="response-box" id="logoutResponse"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;script src="js/app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+
+        <!-- JavaScript -->
+        <h2>📄 app.js - Core Logic</h2>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">js/app.js</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>/**
+ * FastAPI Auth Tester - Frontend JavaScript
+ */
+
+// Configuration
+let API_BASE = 'http://localhost:8000';
+
+// Token storage
+let accessToken = localStorage.getItem('accessToken') || null;
+let refreshTokenValue = localStorage.getItem('refreshToken') || null;
+
+// ============================================
+// Initialization
+// ============================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Load saved API URL
+    const savedUrl = localStorage.getItem('apiUrl');
+    if (savedUrl) {
+        API_BASE = savedUrl;
+        document.getElementById('apiUrl').value = savedUrl;
+    }
+
+    // Setup form handlers
+    setupForms();
+
+    // Check server status
+    checkServerStatus();
+
+    // Update UI if already logged in
+    if (accessToken) {
+        updateAuthUI(true);
+        decodeAndDisplayToken(accessToken);
+    }
+});
+
+function updateApiBase() {
+    API_BASE = document.getElementById('apiUrl').value.replace(/\/$/, '');
+    localStorage.setItem('apiUrl', API_BASE);
+    checkServerStatus();
+}
+
+// ============================================
+// API Helper Functions
+// ============================================
+
+async function apiRequest(endpoint, options = {}) {
+    const url = `${API_BASE}${endpoint}`;
+    const headers = {
+        'Content-Type': 'application/json',
+        ...options.headers
+    };
+
+    // Add auth header if we have a token
+    if (accessToken && !options.noAuth) {
+        headers['Authorization'] = `Bearer ${accessToken}`;
+    }
+
+    try {
+        const response = await fetch(url, {
+            ...options,
+            headers
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw { status: response.status, data };
+        }
+
+        return { success: true, data };
+    } catch (error) {
+        if (error.data) {
+            return { success: false, error: error.data };
+        }
+        return { success: false, error: { detail: error.message || 'Network error' } };
+    }
+}
+
+function showResponse(elementId, success, data) {
+    const el = document.getElementById(elementId);
+    el.className = `response-box show ${success ? 'success' : 'error'}`;
+    el.textContent = JSON.stringify(data, null, 2);
+}
+
+// ============================================
+// Authentication Functions
+// ============================================
+
+async function register(email, username, password) {
+    const result = await apiRequest('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, username, password }),
+        noAuth: true
+    });
+
+    showResponse('registerResponse', result.success, result.data || result.error);
+    return result;
+}
+
+async function login(email, password) {
+    const result = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+        noAuth: true
+    });
+
+    if (result.success) {
+        // Store tokens
+        accessToken = result.data.access_token;
+        refreshTokenValue = result.data.refresh_token;
+        localStorage.setItem('accessToken', accessToken);
+        localStorage.setItem('refreshToken', refreshTokenValue);
+
+        // Update UI
+        updateAuthUI(true);
+        decodeAndDisplayToken(accessToken);
+
+        // Get user profile to show username
+        await getProfile();
+    }
+
+    showResponse('loginResponse', result.success, result.data || result.error);
+    return result;
+}
+
+async function refreshToken() {
+    if (!refreshTokenValue) {
+        showResponse('refreshResponse', false, { detail: 'No refresh token' });
+        return;
+    }
+
+    const result = await apiRequest('/auth/refresh', {
+        method: 'POST',
+        body: JSON.stringify({ refresh_token: refreshTokenValue }),
+        noAuth: true
+    });
+
+    if (result.success) {
+        accessToken = result.data.access_token;
+        refreshTokenValue = result.data.refresh_token;
+        localStorage.setItem('accessToken', accessToken);
+        localStorage.setItem('refreshToken', refreshTokenValue);
+
+        updateAuthUI(true);
+        decodeAndDisplayToken(accessToken);
+    }
+
+    showResponse('refreshResponse', result.success, result.data || result.error);
+    return result;
+}
+
+async function logout() {
+    const result = await apiRequest('/auth/logout', {
+        method: 'POST',
+        body: JSON.stringify({ refresh_token: refreshTokenValue })
+    });
+
+    clearTokens();
+    showResponse('logoutResponse', result.success, result.data || result.error);
+    return result;
+}
+
+async function logoutAll() {
+    const result = await apiRequest('/auth/logout-all', {
+        method: 'POST'
+    });
+
+    clearTokens();
+    showResponse('logoutResponse', result.success, result.data || result.error);
+    return result;
+}
+
+// ============================================
+// User Functions
+// ============================================
+
+async function getProfile() {
+    const result = await apiRequest('/users/me');
+
+    if (result.success) {
+        document.getElementById('currentUser').textContent = result.data.username;
+    }
+
+    showResponse('profileResponse', result.success, result.data || result.error);
+    return result;
+}
+
+// ============================================
+// UI Functions
+// ============================================
+
+function updateAuthUI(loggedIn) {
+    const authStatus = document.getElementById('authStatus');
+    const authStatusText = document.getElementById('authStatusText');
+    const tokenDisplay = document.getElementById('tokenDisplay');
+    const jwtSection = document.getElementById('jwtSection');
+
+    if (loggedIn) {
+        authStatus.classList.add('active');
+        authStatusText.textContent = 'Logged in';
+        tokenDisplay.style.display = 'block';
+        jwtSection.style.display = 'block';
+
+        document.getElementById('accessTokenDisplay').textContent = accessToken || '-';
+        document.getElementById('refreshTokenDisplay').textContent = refreshTokenValue || '-';
+    } else {
+        authStatus.classList.remove('active');
+        authStatusText.textContent = 'Not logged in';
+        document.getElementById('currentUser').textContent = '-';
+        tokenDisplay.style.display = 'none';
+        jwtSection.style.display = 'none';
+    }
+}
+
+function clearTokens() {
+    accessToken = null;
+    refreshTokenValue = null;
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    updateAuthUI(false);
+}
+
+async function checkServerStatus() {
+    const statusDot = document.getElementById('serverStatus');
+    const statusText = document.getElementById('serverStatusText');
+
+    try {
+        const response = await fetch(`${API_BASE}/health`);
+        if (response.ok) {
+            statusDot.classList.add('active');
+            statusText.textContent = 'Online';
+        } else {
+            throw new Error('Server error');
+        }
+    } catch {
+        statusDot.classList.remove('active');
+        statusText.textContent = 'Offline';
+    }
+}
+
+// ============================================
+// JWT Decoder
+// ============================================
+
+function decodeAndDisplayToken(token) {
+    if (!token) return;
+
+    try {
+        const parts = token.split('.');
+        if (parts.length !== 3) return;
+
+        const header = JSON.parse(atob(parts[0]));
+        const payload = JSON.parse(atob(parts[1]));
+
+        // Display parts
+        document.getElementById('jwtHeader').textContent = JSON.stringify(header, null, 2);
+        document.getElementById('jwtPayload').textContent = JSON.stringify(payload, null, 2);
+        document.getElementById('jwtSignature').textContent = parts[2].substring(0, 30) + '...';
+
+        // Display decoded values
+        document.getElementById('jwtType').textContent = payload.type || '-';
+        document.getElementById('jwtSub').textContent = payload.sub || '-';
+
+        if (payload.exp) {
+            const expDate = new Date(payload.exp * 1000);
+            document.getElementById('jwtExp').textContent = expDate.toLocaleString('th-TH');
+        }
+    } catch (e) {
+        console.error('Error decoding token:', e);
+    }
+}
+
+// ============================================
+// Form Handlers
+// ============================================
+
+function setupForms() {
+    // Register form
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('regEmail').value;
+        const username = document.getElementById('regUsername').value;
+        const password = document.getElementById('regPassword').value;
+        await register(email, username, password);
+    });
+
+    // Login form
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        await login(email, password);
+    });
+}
+
+// Check server status every 30 seconds
+setInterval(checkServerStatus, 30000);</code></pre>
+        </div>
+
+        <!-- Running Frontend -->
+        <h2>🏃 รัน Frontend</h2>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">Terminal</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code># ไปที่โฟลเดอร์ frontend
+cd fastapi_www
+
+# รันด้วย Python HTTP Server
+python -m http.server 3000
+
+# หรือ PHP
+php -S localhost:3000
+
+# หรือ Node.js (npx serve)
+npx serve -p 3000</code></pre>
+        </div>
+
+        <div class="success">
+            <strong>✅ เปิดเบราว์เซอร์ไปที่ <a href="http://localhost:3000" style="color: #3b82f6;">http://localhost:3000</a></strong>
+        </div>
+
+        <!-- API Testing with curl -->
+        <h2>🧪 ทดสอบ API ด้วย cURL</h2>
+
+        <h3>1. สมัครสมาชิก</h3>
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">Register</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>curl -X POST http://localhost:8000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "username": "testuser",
+    "password": "SecurePass123!"
+  }'</code></pre>
+        </div>
+
+        <div class="test-result">
+            <span class="success-text">Response (201 Created):</span>
+            <pre><code>{
+  "email": "test@example.com",
+  "username": "testuser",
+  "id": 1,
+  "is_active": true,
+  "created_at": "2024-01-28T10:30:00"
+}</code></pre>
+        </div>
+
+        <h3>2. เข้าสู่ระบบ</h3>
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">Login</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>curl -X POST http://localhost:8000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "password": "SecurePass123!"
+  }'</code></pre>
+        </div>
+
+        <div class="test-result">
+            <span class="success-text">Response (200 OK):</span>
+            <pre><code>{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer"
+}</code></pre>
+        </div>
+
+        <h3>3. ดูโปรไฟล์ (ต้องใช้ Token)</h3>
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">Get Profile</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code># แทน YOUR_ACCESS_TOKEN ด้วย token จาก login
+curl -X GET http://localhost:8000/users/me \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"</code></pre>
+        </div>
+
+        <h3>4. Refresh Token</h3>
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">Refresh Token</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>curl -X POST http://localhost:8000/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refresh_token": "YOUR_REFRESH_TOKEN"
+  }'</code></pre>
+        </div>
+
+        <h3>5. Logout</h3>
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">Logout</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>curl -X POST http://localhost:8000/auth/logout \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refresh_token": "YOUR_REFRESH_TOKEN"
+  }'</code></pre>
+        </div>
+
+        <!-- Complete Flow Diagram -->
+        <h2>🔄 Complete Authentication Flow</h2>
+
+        <div class="mermaid">
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant Database
+
+    Note over User,Database: 1. Registration
+
+    User->>Frontend: Enter email, username, password
+    Frontend->>Backend: POST /auth/register
+    Backend->>Backend: Validate input
+    Backend->>Backend: Hash password with bcrypt
+    Backend->>Database: Store user
+    Database-->>Backend: User created
+    Backend-->>Frontend: 201 Created + User data
+    Frontend-->>User: Show success
+
+    Note over User,Database: 2. Login
+
+    User->>Frontend: Enter email, password
+    Frontend->>Backend: POST /auth/login
+    Backend->>Database: Find user by email
+    Database-->>Backend: User data
+    Backend->>Backend: Verify password with bcrypt
+    Backend->>Backend: Create Access Token (15min)
+    Backend->>Backend: Create Refresh Token (7days)
+    Backend->>Database: Store Refresh Token
+    Backend-->>Frontend: Tokens
+    Frontend->>Frontend: Store tokens locally
+    Frontend-->>User: Logged in
+
+    Note over User,Database: 3. Access Protected Resource
+
+    User->>Frontend: Request profile
+    Frontend->>Backend: GET /users/me + Access Token
+    Backend->>Backend: Verify JWT signature
+    Backend->>Backend: Check expiration
+    Backend->>Database: Get user by ID
+    Database-->>Backend: User data
+    Backend-->>Frontend: User profile
+    Frontend-->>User: Show profile
+
+    Note over User,Database: 4. Token Refresh
+
+    Frontend->>Frontend: Access Token expired
+    Frontend->>Backend: POST /auth/refresh
+    Backend->>Backend: Verify Refresh Token
+    Backend->>Database: Check token not revoked
+    Backend->>Backend: Create new tokens
+    Backend->>Database: Revoke old, store new refresh
+    Backend-->>Frontend: New tokens
+    Frontend->>Frontend: Update stored tokens
+
+    Note over User,Database: 5. Logout
+
+    User->>Frontend: Click logout
+    Frontend->>Backend: POST /auth/logout
+    Backend->>Database: Revoke refresh token
+    Backend-->>Frontend: Success
+    Frontend->>Frontend: Clear stored tokens
+    Frontend-->>User: Logged out
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-box">
+            <h3>🎯 สรุปสิ่งที่ได้เรียนรู้</h3>
+            <ul>
+                <li>✅ <strong>JWT (JSON Web Token)</strong> - การสร้างและตรวจสอบ token สำหรับ authentication</li>
+                <li>✅ <strong>Bcrypt</strong> - การ hash password อย่างปลอดภัย</li>
+                <li>✅ <strong>Access Token + Refresh Token</strong> - การจัดการ token สำหรับ security ที่ดี</li>
+                <li>✅ <strong>FastAPI</strong> - การสร้าง REST API ด้วย Python</li>
+                <li>✅ <strong>SQLAlchemy Async</strong> - การจัดการ database แบบ asynchronous</li>
+                <li>✅ <strong>Pydantic</strong> - การ validate ข้อมูลและ schemas</li>
+                <li>✅ <strong>Rate Limiting</strong> - การป้องกัน brute-force attack</li>
+                <li>✅ <strong>CORS</strong> - การกำหนด cross-origin requests</li>
+            </ul>
+        </div>
+
+        <div class="highlight">
+            <strong>🚀 Next Steps:</strong>
+            <ul>
+                <li>เพิ่ม Email verification</li>
+                <li>เพิ่ม Password reset functionality</li>
+                <li>เปลี่ยนจาก SQLite เป็น PostgreSQL สำหรับ production</li>
+                <li>เพิ่ม Role-based access control (RBAC)</li>
+                <li>เพิ่ม OAuth2 (Google, Facebook login)</li>
+                <li>Deploy ด้วย Docker</li>
+            </ul>
+        </div>
+
+        <!-- Navigation -->
+        <div class="page-nav">
+            <a href="part4-implementation.html">← Part 4: Implementation</a>
+            <a href="part1-introduction.html">🏠 กลับหน้าแรก</a>
+        </div>
+
+        <footer class="footer">
+            <p>FastAPI Authentication Documentation | Part 5: Frontend & Testing</p>
+            <p>สร้างด้วย ❤️ สำหรับนักพัฒนาไทย</p>
+            <p style="margin-top: 20px;">📚 <a href="part1-introduction.html" style="color: #10b981;">เริ่มอ่านใหม่จาก Part 1</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#10b981',
+                primaryTextColor: '#e4e4e7',
+                primaryBorderColor: '#334155',
+                lineColor: '#64748b',
+                secondaryColor: '#1e293b',
+                tertiaryColor: '#0f172a'
+            }
+        });
+
+        // Copy code function
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-container').querySelector('code');
+            const text = codeBlock.textContent;
+
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = '✅ Copied!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.textContent = '📋 Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                button.textContent = '❌ Error';
+            });
+        }
+    </script>
+</body>
+</html>

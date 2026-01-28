@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 1: บทนำ - FastAPI Authentication System</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 1.8rem;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #333;
+            font-size: 1.3rem;
+            margin: 25px 0 15px 0;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .nav-links a {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .nav-links a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-links a.active {
+            background: #333;
+        }
+
+        .mermaid {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .code-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .code-header {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 10px 15px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .code-header .filename {
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #667eea;
+        }
+
+        .copy-btn.copied {
+            background: #48bb78;
+        }
+
+        pre {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 0 0 12px 12px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+        }
+
+        .inline-code {
+            background: #edf2f7;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #764ba2;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+            border-left: 4px solid #00bcd4;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .success-box {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .tech-item {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .tech-item h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .tech-item p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            text-align: center;
+        }
+
+        ul {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🔐 FastAPI Authentication System</h1>
+            <p class="subtitle">ระบบยืนยันตัวตนด้วย JWT และ Bcrypt - คู่มือฉบับสมบูรณ์</p>
+
+            <nav class="nav-links">
+                <a href="part1-introduction.html" class="active">Part 1: บทนำ</a>
+                <a href="part2-jwt.html">Part 2: JWT</a>
+                <a href="part3-bcrypt.html">Part 3: Bcrypt</a>
+                <a href="part4-implementation.html">Part 4: Code</a>
+                <a href="part5-frontend.html">Part 5: Frontend</a>
+            </nav>
+        </div>
+
+        <div class="card">
+            <h2>📚 บทที่ 1: ทำความเข้าใจ Authentication</h2>
+
+            <h3>Authentication คืออะไร?</h3>
+            <p>
+                <strong>Authentication (การยืนยันตัวตน)</strong> คือกระบวนการตรวจสอบว่า "คุณคือใคร"
+                เปรียบเสมือนการแสดงบัตรประชาชนเพื่อพิสูจน์ตัวตน ในโลกของ Web Application
+                เราใช้ username/password หรือ token เพื่อพิสูจน์ว่าเราคือผู้ใช้ที่ถูกต้อง
+            </p>
+
+            <div class="info-box">
+                <strong>💡 แยกให้ชัด:</strong>
+                <ul>
+                    <li><strong>Authentication:</strong> คุณคือใคร? (พิสูจน์ตัวตน)</li>
+                    <li><strong>Authorization:</strong> คุณทำอะไรได้บ้าง? (สิทธิ์การเข้าถึง)</li>
+                </ul>
+            </div>
+
+            <h3>วิวัฒนาการของระบบ Authentication</h3>
+
+            <div class="mermaid">
+flowchart LR
+    A[1. Basic Auth<br/>ส่ง password ทุกครั้ง] --> B[2. Session-based<br/>เก็บ state ที่ server]
+    B --> C[3. Token-based<br/>Stateless, JWT]
+    C --> D[4. OAuth 2.0<br/>Third-party auth]
+
+    style A fill:#ffcccc
+    style B fill:#ffffcc
+    style C fill:#ccffcc
+    style D fill:#ccccff
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔄 Session-based vs Token-based</h2>
+
+            <h3>แบบ Session (วิธีเก่า)</h3>
+            <div class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant S as Server
+    participant DB as Database
+
+    U->>S: 1. Login (email, password)
+    S->>DB: 2. ตรวจสอบ user
+    DB-->>S: 3. User ถูกต้อง
+    S->>DB: 4. สร้าง Session, เก็บใน DB
+    S-->>U: 5. ส่ง Session ID (Cookie)
+
+    Note over U,DB: ทุกครั้งที่เรียก API
+
+    U->>S: 6. Request + Session ID
+    S->>DB: 7. Query Session จาก DB
+    DB-->>S: 8. Session Data
+    S-->>U: 9. Response
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ ปัญหาของ Session-based:</strong>
+                <ul>
+                    <li>Server ต้องเก็บ state (Session) ใน Database</li>
+                    <li>ทุก Request ต้อง query Database = ช้า</li>
+                    <li>Scale ยาก เพราะต้อง share session ระหว่าง servers</li>
+                    <li>ปัญหา CORS กับ Cookie</li>
+                </ul>
+            </div>
+
+            <h3>แบบ Token (วิธีใหม่ - JWT)</h3>
+            <div class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant S as Server
+    participant DB as Database
+
+    U->>S: 1. Login (email, password)
+    S->>DB: 2. ตรวจสอบ user
+    DB-->>S: 3. User ถูกต้อง
+    S->>S: 4. สร้าง JWT Token (ไม่เก็บ DB)
+    S-->>U: 5. ส่ง JWT Token
+
+    Note over U,DB: ทุกครั้งที่เรียก API
+
+    U->>S: 6. Request + JWT Token
+    S->>S: 7. Decode & Verify Token
+    Note right of S: ไม่ต้อง Query DB!
+    S-->>U: 8. Response
+            </div>
+
+            <div class="success-box">
+                <strong>✅ ข้อดีของ Token-based:</strong>
+                <ul>
+                    <li>Stateless - Server ไม่ต้องเก็บ state</li>
+                    <li>ไม่ต้อง query Database ทุก request = เร็ว</li>
+                    <li>Scale ง่าย - ทุก server ตรวจสอบ token ได้เหมือนกัน</li>
+                    <li>ใช้กับ Mobile App, SPA ได้ง่าย</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🏗️ สถาปัตยกรรมระบบของเรา</h2>
+
+            <div class="mermaid">
+flowchart TB
+    subgraph Client["🖥️ Frontend (Port 3000)"]
+        UI[HTML/CSS/JS]
+        LS[LocalStorage<br/>เก็บ Tokens]
+    end
+
+    subgraph Server["⚙️ Backend - FastAPI (Port 8000)"]
+        API[API Endpoints]
+        AUTH[Auth Module<br/>JWT + Bcrypt]
+        MW[Middleware<br/>CORS, Rate Limit]
+    end
+
+    subgraph Database["🗄️ SQLite Database"]
+        USERS[(Users Table)]
+        TOKENS[(Refresh Tokens Table)]
+    end
+
+    UI <-->|HTTP Requests| API
+    UI <--> LS
+    API <--> AUTH
+    API <--> MW
+    AUTH <--> USERS
+    AUTH <--> TOKENS
+
+    style Client fill:#e3f2fd
+    style Server fill:#fff3e0
+    style Database fill:#e8f5e9
+            </div>
+
+            <h3>🛠️ Technology Stack</h3>
+            <div class="tech-stack">
+                <div class="tech-item" style="background: linear-gradient(135deg, #009688, #4db6ac);">
+                    <h4>FastAPI</h4>
+                    <p>Python Web Framework<br/>Async, Fast, Modern</p>
+                </div>
+                <div class="tech-item" style="background: linear-gradient(135deg, #ff9800, #ffb74d);">
+                    <h4>JWT</h4>
+                    <p>JSON Web Token<br/>Stateless Auth</p>
+                </div>
+                <div class="tech-item" style="background: linear-gradient(135deg, #e91e63, #f48fb1);">
+                    <h4>Bcrypt</h4>
+                    <p>Password Hashing<br/>Secure & Slow</p>
+                </div>
+                <div class="tech-item" style="background: linear-gradient(135deg, #3f51b5, #7986cb);">
+                    <h4>SQLAlchemy</h4>
+                    <p>ORM for Python<br/>Async Support</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📁 โครงสร้างโปรเจค</h2>
+
+            <div class="code-container">
+                <div class="code-header">
+                    <span class="filename">📂 Project Structure</span>
+                </div>
+                <pre>
+FAST_API_AUTHEN/
+│
+├── 📂 fastapi_auth/          # Backend API
+│   ├── main.py               # FastAPI app, routes, middleware
+│   ├── auth.py               # JWT utilities, bcrypt functions
+│   ├── config.py             # Configuration settings
+│   ├── database.py           # Database connection
+│   ├── models.py             # SQLAlchemy models
+│   ├── schemas.py            # Pydantic schemas
+│   ├── requirements.txt      # Python dependencies
+│   └── 📂 routes/
+│       ├── auth.py           # /auth/* endpoints
+│       └── users.py          # /users/* endpoints
+│
+├── 📂 fastapi_www/           # Frontend
+│   ├── index.html            # Main page
+│   ├── 📂 css/
+│   │   └── style.css
+│   └── 📂 js/
+│       └── app.js
+│
+└── 📂 docs/                  # Documentation (คุณอยู่ที่นี่)
+    ├── part1-introduction.html
+    ├── part2-jwt.html
+    ├── part3-bcrypt.html
+    ├── part4-implementation.html
+    └── part5-frontend.html</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔐 ทำไมต้องใช้ 2 Token?</h2>
+
+            <h3>ปัญหาของ Token ตัวเดียว</h3>
+
+            <table>
+                <tr>
+                    <th>สถานการณ์</th>
+                    <th>ปัญหา</th>
+                </tr>
+                <tr>
+                    <td>Token อายุยาว (30 วัน)</td>
+                    <td>ถ้าถูกขโมย = Hacker ใช้ได้ 30 วัน! 😱</td>
+                </tr>
+                <tr>
+                    <td>Token อายุสั้น (15 นาที)</td>
+                    <td>User ต้อง Login ใหม่ทุก 15 นาที 😤</td>
+                </tr>
+            </table>
+
+            <h3>Solution: Access Token + Refresh Token</h3>
+
+            <div class="mermaid">
+flowchart LR
+    subgraph AT["Access Token"]
+        A1[อายุสั้น: 15 นาที]
+        A2[ใช้เข้าถึง API]
+        A3[ไม่เก็บใน DB]
+    end
+
+    subgraph RT["Refresh Token"]
+        R1[อายุยาว: 7 วัน]
+        R2[ใช้ขอ Access ใหม่]
+        R3[เก็บใน DB - Revoke ได้]
+    end
+
+    AT -.->|หมดอายุ| RT
+    RT -.->|ขอใหม่| AT
+
+    style AT fill:#ffcccc
+    style RT fill:#ccffcc
+            </div>
+
+            <table>
+                <tr>
+                    <th>หัวข้อ</th>
+                    <th>Access Token</th>
+                    <th>Refresh Token</th>
+                </tr>
+                <tr>
+                    <td><strong>อายุ</strong></td>
+                    <td>15 นาที</td>
+                    <td>7 วัน</td>
+                </tr>
+                <tr>
+                    <td><strong>ใช้ทำอะไร</strong></td>
+                    <td>เรียก API ทุกครั้ง</td>
+                    <td>ขอ Access Token ใหม่</td>
+                </tr>
+                <tr>
+                    <td><strong>ส่งบ่อยแค่ไหน</strong></td>
+                    <td>ทุก Request</td>
+                    <td>เฉพาะตอน Refresh</td>
+                </tr>
+                <tr>
+                    <td><strong>เก็บใน Database</strong></td>
+                    <td>❌ ไม่</td>
+                    <td>✅ ใช่</td>
+                </tr>
+                <tr>
+                    <td><strong>Revoke ได้ทันที</strong></td>
+                    <td>❌ ไม่ (รอหมดอายุ)</td>
+                    <td>✅ ได้</td>
+                </tr>
+                <tr>
+                    <td><strong>ถ้าถูกขโมย</strong></td>
+                    <td>อันตราย 15 นาที</td>
+                    <td>Revoke ได้ทันที</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>🚀 API Endpoints ที่เราจะสร้าง</h2>
+
+            <table>
+                <tr>
+                    <th>Method</th>
+                    <th>Endpoint</th>
+                    <th>Description</th>
+                    <th>Auth Required</th>
+                </tr>
+                <tr>
+                    <td><span style="background:#4caf50;color:white;padding:3px 8px;border-radius:4px;">POST</span></td>
+                    <td><code>/auth/register</code></td>
+                    <td>สมัครสมาชิกใหม่</td>
+                    <td>❌</td>
+                </tr>
+                <tr>
+                    <td><span style="background:#4caf50;color:white;padding:3px 8px;border-radius:4px;">POST</span></td>
+                    <td><code>/auth/login</code></td>
+                    <td>เข้าสู่ระบบ, รับ tokens</td>
+                    <td>❌</td>
+                </tr>
+                <tr>
+                    <td><span style="background:#4caf50;color:white;padding:3px 8px;border-radius:4px;">POST</span></td>
+                    <td><code>/auth/refresh</code></td>
+                    <td>ขอ Access Token ใหม่</td>
+                    <td>❌ (ใช้ Refresh Token)</td>
+                </tr>
+                <tr>
+                    <td><span style="background:#4caf50;color:white;padding:3px 8px;border-radius:4px;">POST</span></td>
+                    <td><code>/auth/logout</code></td>
+                    <td>ออกจากระบบ (Revoke token)</td>
+                    <td>✅</td>
+                </tr>
+                <tr>
+                    <td><span style="background:#2196f3;color:white;padding:3px 8px;border-radius:4px;">GET</span></td>
+                    <td><code>/users/me</code></td>
+                    <td>ดูข้อมูล profile ตัวเอง</td>
+                    <td>✅</td>
+                </tr>
+                <tr>
+                    <td><span style="background:#ff9800;color:white;padding:3px 8px;border-radius:4px;">PATCH</span></td>
+                    <td><code>/users/me</code></td>
+                    <td>แก้ไข profile</td>
+                    <td>✅</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>⏭️ ขั้นตอนถัดไป</h2>
+
+            <p>ในส่วนถัดไป เราจะเรียนรู้เกี่ยวกับ:</p>
+
+            <ul>
+                <li><strong>Part 2:</strong> JWT (JSON Web Token) - โครงสร้าง, การสร้าง, การตรวจสอบ</li>
+                <li><strong>Part 3:</strong> Bcrypt - การ Hash password อย่างปลอดภัย</li>
+                <li><strong>Part 4:</strong> Implementation - โค้ดจริงทุกไฟล์</li>
+                <li><strong>Part 5:</strong> Frontend - หน้าเว็บสำหรับทดสอบ</li>
+            </ul>
+
+            <nav class="nav-links" style="margin-top: 30px;">
+                <a href="part2-jwt.html">ไปยัง Part 2: JWT →</a>
+            </nav>
+        </div>
+
+        <footer>
+            <p>FastAPI Authentication System Documentation</p>
+            <p>สร้างด้วย ❤️ โดยใช้ FastAPI, JWT, Bcrypt</p>
+        </footer>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true
+            }
+        });
+
+        // Copy button functionality
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const code = this.closest('.code-container').querySelector('pre').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    this.textContent = '✓ Copied!';
+                    this.classList.add('copied');
+                    setTimeout(() => {
+                        this.textContent = 'Copy';
+                        this.classList.remove('copied');
+                    }, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

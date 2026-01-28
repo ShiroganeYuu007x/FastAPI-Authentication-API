@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Demo - FastAPI Auth</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                🔐 FastAPI Auth
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="security.html" class="nav-link active">Security Demo</a>
+                <div id="authLinks" class="nav-auth">
+                    <a href="login.html" class="nav-link">Login</a>
+                    <a href="register.html" class="btn-nav">Register</a>
+                </div>
+                <div id="userLinks" class="nav-auth" style="display: none;">
+                    <a href="dashboard.html" class="nav-link">Dashboard</a>
+                    <button onclick="handleLogout()" class="btn-nav btn-logout">Logout</button>
+                </div>
+            </div>
+            <button class="nav-toggle" onclick="toggleMobileNav()">☰</button>
+        </div>
+    </nav>
+
+    <!-- Security Demo Content -->
+    <section class="security-page">
+        <div class="container">
+            <div class="page-header">
+                <h1><span class="page-icon">🔒</span> Security Demo</h1>
+                <p>เรียนรู้เกี่ยวกับ bcrypt password hashing และ security best practices</p>
+            </div>
+
+            <!-- Bcrypt Demo -->
+            <div class="security-section">
+                <h2>🔐 Bcrypt Password Hashing</h2>
+                <p class="section-intro">
+                    Bcrypt เป็นอัลกอริทึมสำหรับ hash password ที่ปลอดภัย โดยมี salt และ cost factor ที่สามารถปรับได้
+                </p>
+
+                <div class="bcrypt-demo">
+                    <div class="form-group">
+                        <label>Password ที่จะ Hash:</label>
+                        <input type="text" id="bcryptInput" placeholder="SecurePass123!" value="SecurePass123!">
+                    </div>
+                    <button onclick="demonstrateBcrypt()" class="btn btn-primary">
+                        🔐 Generate Bcrypt Hash
+                    </button>
+
+                    <div class="bcrypt-result" id="bcryptResult" style="display: none;">
+                        <div class="bcrypt-hash-display">
+                            <label>Generated Hash:</label>
+                            <div class="hash-value" id="bcryptHash">-</div>
+                        </div>
+
+                        <div class="bcrypt-anatomy">
+                            <h4>🔬 Anatomy of Bcrypt Hash</h4>
+                            <div class="bcrypt-parts">
+                                <div class="bcrypt-part">
+                                    <span class="part-value" id="bcryptAlgo">$2b$</span>
+                                    <span class="part-label">Algorithm</span>
+                                    <span class="part-desc">Bcrypt version</span>
+                                </div>
+                                <div class="bcrypt-part">
+                                    <span class="part-value" id="bcryptCost">12</span>
+                                    <span class="part-label">Cost Factor</span>
+                                    <span class="part-desc">2^12 iterations</span>
+                                </div>
+                                <div class="bcrypt-part">
+                                    <span class="part-value" id="bcryptSalt">...</span>
+                                    <span class="part-label">Salt (22 chars)</span>
+                                    <span class="part-desc">Random, unique per hash</span>
+                                </div>
+                                <div class="bcrypt-part">
+                                    <span class="part-value" id="bcryptHashPart">...</span>
+                                    <span class="part-label">Hash (31 chars)</span>
+                                    <span class="part-desc">The actual hash</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Why Bcrypt -->
+            <div class="security-section">
+                <h2>✨ Why Bcrypt is Secure</h2>
+                <div class="security-features">
+                    <div class="security-feature">
+                        <div class="feature-icon">🧂</div>
+                        <div class="feature-content">
+                            <h3>Salt</h3>
+                            <p>แต่ละ password มี salt ที่ไม่ซ้ำกัน ป้องกัน rainbow table attacks และทำให้ hash ของ
+                                password เดียวกันไม่เหมือนกัน</p>
+                        </div>
+                    </div>
+                    <div class="security-feature">
+                        <div class="feature-icon">⏱️</div>
+                        <div class="feature-content">
+                            <h3>Cost Factor</h3>
+                            <p>ทำให้ brute-force attack ช้าลง สามารถปรับเพิ่มได้ตามความแรงของ hardware
+                                ทำให้ยังคงปลอดภัยในอนาคต</p>
+                        </div>
+                    </div>
+                    <div class="security-feature">
+                        <div class="feature-icon">🔒</div>
+                        <div class="feature-content">
+                            <h3>One-way Function</h3>
+                            <p>ไม่สามารถ decrypt กลับเป็น password เดิมได้ ทำได้แค่เปรียบเทียบ hash เท่านั้น</p>
+                        </div>
+                    </div>
+                    <div class="security-feature">
+                        <div class="feature-icon">🎲</div>
+                        <div class="feature-content">
+                            <h3>Same Input ≠ Same Output</h3>
+                            <p>Password เดียวกันจะได้ hash ที่ต่างกันทุกครั้ง เพราะ salt ถูกสุ่มใหม่ทุกครั้ง</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JWT Info -->
+            <div class="security-section">
+                <h2>🎫 JWT (JSON Web Token)</h2>
+                <p class="section-intro">
+                    JWT เป็นมาตรฐานสำหรับส่งข้อมูล authentication ระหว่าง client และ server โดยมีโครงสร้างดังนี้:
+                </p>
+
+                <div class="jwt-info-grid">
+                    <div class="jwt-info-card">
+                        <div class="jwt-info-header header-color">📋 Header</div>
+                        <div class="jwt-info-body">
+                            <p>ข้อมูลเกี่ยวกับ token เช่น algorithm ที่ใช้ในการ sign</p>
+                            <code>{"alg": "HS256", "typ": "JWT"}</code>
+                        </div>
+                    </div>
+                    <div class="jwt-info-card">
+                        <div class="jwt-info-header payload-color">📦 Payload</div>
+                        <div class="jwt-info-body">
+                            <p>ข้อมูลที่ต้องการส่ง (claims) เช่น user ID, expiration time</p>
+                            <code>{"sub": "user123", "exp": 1234567890}</code>
+                        </div>
+                    </div>
+                    <div class="jwt-info-card">
+                        <div class="jwt-info-header signature-color">🔏 Signature</div>
+                        <div class="jwt-info-body">
+                            <p>การลงลายเซ็นดิจิทัลเพื่อยืนยันว่า token ไม่ถูกแก้ไข</p>
+                            <code>HMACSHA256(header + "." + payload, secret)</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Best Practices -->
+            <div class="security-section">
+                <h2>🛡️ Security Best Practices</h2>
+                <div class="best-practices">
+                    <div class="practice-item">
+                        <span class="practice-number">1</span>
+                        <div class="practice-content">
+                            <h3>Access Token Expiration</h3>
+                            <p>Access token มีอายุสั้น (15 นาที) เพื่อลดความเสียหายหาก token ถูกขโมย</p>
+                        </div>
+                    </div>
+                    <div class="practice-item">
+                        <span class="practice-number">2</span>
+                        <div class="practice-content">
+                            <h3>Refresh Token Rotation</h3>
+                            <p>Refresh token ถูกเก็บใน database และสามารถ revoke ได้เมื่อ logout</p>
+                        </div>
+                    </div>
+                    <div class="practice-item">
+                        <span class="practice-number">3</span>
+                        <div class="practice-content">
+                            <h3>Rate Limiting</h3>
+                            <p>จำกัดจำนวน requests ต่อนาทีเพื่อป้องกัน brute-force attacks</p>
+                        </div>
+                    </div>
+                    <div class="practice-item">
+                        <span class="practice-number">4</span>
+                        <div class="practice-content">
+                            <h3>Password Requirements</h3>
+                            <p>บังคับให้ password มีความซับซ้อน: ตัวพิมพ์ใหญ่-เล็ก, ตัวเลข, อักขระพิเศษ</p>
+                        </div>
+                    </div>
+                    <div class="practice-item">
+                        <span class="practice-number">5</span>
+                        <div class="practice-content">
+                            <h3>HTTPS Only</h3>
+                            <p>ใช้ HTTPS เสมอใน production เพื่อเข้ารหัสข้อมูลระหว่างการส่ง</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>FastAPI Authentication System | Built with ❤️ using FastAPI & JWT</p>
+        </div>
+    </footer>
+
+    <script src="js/shared.js"></script>
+    <script>
+        function demonstrateBcrypt() {
+            const password = document.getElementById('bcryptInput').value;
+            if (!password) {
+                alert('กรุณาใส่ password');
+                return;
+            }
+
+            const simulatedHash = generateSimulatedBcryptHash(password);
+            document.getElementById('bcryptHash').textContent = simulatedHash;
+            parseBcryptHash(simulatedHash);
+            document.getElementById('bcryptResult').style.display = 'block';
+        }
+
+        function generateSimulatedBcryptHash(password) {
+            const cost = '12';
+            const saltChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./';
+
+            let salt = '';
+            for (let i = 0; i < 22; i++) {
+                salt += saltChars.charAt(Math.floor(Math.random() * saltChars.length));
+            }
+
+            let hash = '';
+            for (let i = 0; i < 31; i++) {
+                hash += saltChars.charAt(Math.floor(Math.random() * saltChars.length));
+            }
+
+            return `$2b$${cost}$${salt}${hash}`;
+        }
+
+        function parseBcryptHash(hash) {
+            const parts = hash.split('$');
+            if (parts.length >= 4) {
+                const algo = `$${parts[1]}$`;
+                const cost = parts[2];
+                const saltAndHash = parts[3];
+                const salt = saltAndHash.substring(0, 22);
+                const hashPart = saltAndHash.substring(22);
+
+                document.getElementById('bcryptAlgo').textContent = algo;
+                document.getElementById('bcryptCost').textContent = cost;
+                document.getElementById('bcryptSalt').textContent = salt;
+                document.getElementById('bcryptHashPart').textContent = hashPart;
+            }
+        }
+
+        function toggleMobileNav() {
+            const navLinks = document.querySelector('.nav-links');
+            navLinks.classList.toggle('active');
+        }
+    </script>
+</body>
+
+</html>

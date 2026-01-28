@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FastAPI Auth</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                🔐 FastAPI Auth
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="security.html" class="nav-link">Security Demo</a>
+                <div id="authLinks" class="nav-auth">
+                    <a href="login.html" class="nav-link active">Login</a>
+                    <a href="register.html" class="btn-nav">Register</a>
+                </div>
+                <div id="userLinks" class="nav-auth" style="display: none;">
+                    <a href="dashboard.html" class="nav-link">Dashboard</a>
+                    <button onclick="handleLogout()" class="btn-nav btn-logout">Logout</button>
+                </div>
+            </div>
+            <button class="nav-toggle" onclick="toggleMobileNav()">☰</button>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <section class="auth-section">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>👋 Welcome Back</h1>
+                    <p>เข้าสู่ระบบเพื่อเข้าถึง Dashboard</p>
+                </div>
+
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                    <div id="errorMessage" class="message error" style="display: none;"></div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        Login
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>ยังไม่มีบัญชี? <a href="register.html">Register</a></p>
+                </div>
+            </div>
+
+            <div class="auth-info">
+                <h3>🔒 Secure Login</h3>
+                <ul>
+                    <li>Password เข้ารหัสด้วย bcrypt</li>
+                    <li>ป้องกัน brute-force ด้วย rate limiting</li>
+                    <li>JWT tokens สำหรับ session management</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/shared.js"></script>
+    <script>
+        // Redirect if already logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            redirectIfLoggedIn();
+        });
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+
+            errorDiv.style.display = 'none';
+
+            try {
+                const { ok, data } = await apiCall('/auth/login', {
+                    method: 'POST',
+                    noAuth: true,
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (ok) {
+                    saveTokens(data.access_token, data.refresh_token);
+                    window.location.href = 'dashboard.html';
+                } else {
+                    errorDiv.textContent = data.detail || 'Login failed. Please check your credentials.';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (e) {
+                errorDiv.textContent = 'Connection error. Please check if the server is running.';
+                errorDiv.style.display = 'block';
+            }
+        });
+
+        function toggleMobileNav() {
+            const navLinks = document.querySelector('.nav-links');
+            navLinks.classList.toggle('active');
+        }
+    </script>
+</body>
+
+</html>

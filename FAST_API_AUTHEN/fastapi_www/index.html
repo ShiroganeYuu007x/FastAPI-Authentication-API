@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Auth - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                🔐 FastAPI Auth
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="security.html" class="nav-link">Security Demo</a>
+                <div id="authLinks" class="nav-auth">
+                    <a href="login.html" class="nav-link">Login</a>
+                    <a href="register.html" class="btn-nav">Register</a>
+                </div>
+                <div id="userLinks" class="nav-auth" style="display: none;">
+                    <a href="dashboard.html" class="nav-link">Dashboard</a>
+                    <button onclick="handleLogout()" class="btn-nav btn-logout">Logout</button>
+                </div>
+            </div>
+            <button class="nav-toggle" onclick="toggleMobileNav()">☰</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="hero-icon">🔐</span> FastAPI Authentication
+            </h1>
+            <p class="hero-subtitle">
+                ระบบ Authentication ที่ปลอดภัยด้วย JWT Tokens, bcrypt password hashing และ rate limiting
+            </p>
+            <div class="hero-features">
+                <div class="feature-item">
+                    <span class="feature-icon">🎫</span>
+                    <span>JWT Tokens</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🔒</span>
+                    <span>Bcrypt Hashing</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">⚡</span>
+                    <span>Rate Limiting</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🔄</span>
+                    <span>Token Refresh</span>
+                </div>
+            </div>
+            <div class="hero-buttons">
+                <a href="register.html" class="btn btn-primary btn-lg">Get Started</a>
+                <a href="security.html" class="btn btn-secondary btn-lg">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-card-icon">👤</div>
+                    <h3>User Registration</h3>
+                    <p>สร้างบัญชีผู้ใช้ใหม่พร้อม password validation ที่เข้มงวด</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">🔑</div>
+                    <h3>Secure Login</h3>
+                    <p>เข้าสู่ระบบด้วย email และ password ที่เข้ารหัสด้วย bcrypt</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">🎫</div>
+                    <h3>JWT Tokens</h3>
+                    <p>Access token (15 นาที) และ Refresh token (7 วัน) สำหรับ security</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">🔄</div>
+                    <h3>Token Refresh</h3>
+                    <p>รีเฟรช access token โดยไม่ต้อง login ใหม่</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">🚪</div>
+                    <h3>Secure Logout</h3>
+                    <p>Logout จากอุปกรณ์เดียวหรือทุกอุปกรณ์พร้อมกัน</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">⚡</div>
+                    <h3>Rate Limiting</h3>
+                    <p>ป้องกัน brute-force attack ด้วย rate limiting</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Info Section -->
+    <section class="api-section">
+        <div class="container">
+            <h2 class="section-title">API Endpoints</h2>
+            <div class="api-grid">
+                <div class="api-card">
+                    <h3>Authentication</h3>
+                    <div class="api-endpoints">
+                        <div class="api-endpoint">
+                            <span class="method post">POST</span>
+                            <code>/auth/register</code>
+                        </div>
+                        <div class="api-endpoint">
+                            <span class="method post">POST</span>
+                            <code>/auth/login</code>
+                        </div>
+                        <div class="api-endpoint">
+                            <span class="method post">POST</span>
+                            <code>/auth/refresh</code>
+                        </div>
+                        <div class="api-endpoint">
+                            <span class="method post">POST</span>
+                            <code>/auth/logout</code>
+                        </div>
+                    </div>
+                </div>
+                <div class="api-card">
+                    <h3>Users</h3>
+                    <div class="api-endpoints">
+                        <div class="api-endpoint">
+                            <span class="method get">GET</span>
+                            <code>/users/me</code>
+                        </div>
+                        <div class="api-endpoint">
+                            <span class="method patch">PATCH</span>
+                            <code>/users/me</code>
+                        </div>
+                        <div class="api-endpoint">
+                            <span class="method delete">DELETE</span>
+                            <code>/users/me</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="api-docs-link">
+                <a href="http://localhost:8000/docs" target="_blank" class="btn btn-outline">
+                    📚 View API Documentation
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>FastAPI Authentication System | Built with ❤️ using FastAPI & JWT</p>
+            <div class="footer-links">
+                <span>API: <a href="http://localhost:8000" target="_blank">localhost:8000</a></span>
+                <span>•</span>
+                <span>Frontend: <a href="http://localhost:3000">localhost:3000</a></span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/shared.js"></script>
+    <script>
+        // Mobile navigation toggle
+        function toggleMobileNav() {
+            const navLinks = document.querySelector('.nav-links');
+            navLinks.classList.toggle('active');
+        }
+    </script>
+</body>
+
+</html>

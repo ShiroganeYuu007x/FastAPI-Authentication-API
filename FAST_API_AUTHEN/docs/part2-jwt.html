@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 2: JWT Deep Dive - FastAPI Auth Documentation</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e4e4e7;
+            line-height: 1.8;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Navigation */
+        .nav {
+            background: #0f172a;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav a {
+            color: #10b981;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover {
+            background: #1e293b;
+        }
+
+        .nav a.active {
+            background: #10b981;
+            color: #0f172a;
+        }
+
+        /* Header */
+        h1 {
+            color: #10b981;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        h2 {
+            color: #f59e0b;
+            font-size: 1.8rem;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #334155;
+        }
+
+        h3 {
+            color: #3b82f6;
+            font-size: 1.4rem;
+            margin: 30px 0 15px 0;
+        }
+
+        h4 {
+            color: #a855f7;
+            font-size: 1.2rem;
+            margin: 25px 0 15px 0;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+
+        /* Cards */
+        .card {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid #334155;
+        }
+
+        .card-title {
+            color: #10b981;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Code blocks */
+        .code-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .code-header {
+            background: #0f172a;
+            padding: 10px 15px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #334155;
+            border-bottom: none;
+        }
+
+        .code-filename {
+            color: #10b981;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #2563eb;
+        }
+
+        .copy-btn.copied {
+            background: #10b981;
+        }
+
+        pre {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 0 0 12px 12px;
+            overflow-x: auto;
+            border: 1px solid #334155;
+            border-top: none;
+            margin: 0;
+        }
+
+        code {
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.9rem;
+            color: #e4e4e7;
+        }
+
+        /* Inline code */
+        p code, li code {
+            background: #334155;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #f59e0b;
+        }
+
+        /* Mermaid diagrams */
+        .mermaid {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 15px 0 15px 25px;
+        }
+
+        li {
+            margin: 10px 0;
+            color: #cbd5e1;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            background: #0f172a;
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Highlights */
+        .highlight {
+            background: linear-gradient(135deg, #1e3a5f 0%, #1e293b 100%);
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .warning {
+            background: linear-gradient(135deg, #5f3a1e 0%, #1e293b 100%);
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .danger {
+            background: linear-gradient(135deg, #5f1e1e 0%, #1e293b 100%);
+            border-left: 4px solid #ef4444;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .success {
+            background: linear-gradient(135deg, #1e5f3a 0%, #1e293b 100%);
+            border-left: 4px solid #10b981;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        /* JWT Parts Visualization */
+        .jwt-visual {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0;
+            margin: 20px 0;
+            align-items: stretch;
+        }
+
+        .jwt-part {
+            flex: 1;
+            min-width: 200px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .jwt-header-part {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+            border-radius: 12px 0 0 12px;
+        }
+
+        .jwt-payload-part {
+            background: rgba(168, 85, 247, 0.2);
+            border: 2px solid #a855f7;
+            border-left: none;
+            border-right: none;
+        }
+
+        .jwt-signature-part {
+            background: rgba(59, 130, 246, 0.2);
+            border: 2px solid #3b82f6;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .jwt-part-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .jwt-header-part .jwt-part-title { color: #ef4444; }
+        .jwt-payload-part .jwt-part-title { color: #a855f7; }
+        .jwt-signature-part .jwt-part-title { color: #3b82f6; }
+
+        .jwt-part-content {
+            font-family: monospace;
+            font-size: 0.8rem;
+            word-break: break-all;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        /* Token comparison */
+        .token-compare {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .token-box {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid transparent;
+        }
+
+        .token-box.access {
+            border-color: #10b981;
+        }
+
+        .token-box.refresh {
+            border-color: #f59e0b;
+        }
+
+        .token-box h4 {
+            margin-top: 0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid #334155;
+            color: #64748b;
+        }
+
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+        }
+
+        .page-nav a {
+            color: #10b981;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: #1e293b;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .page-nav a:hover {
+            background: #334155;
+        }
+
+        @media (max-width: 768px) {
+            .jwt-visual {
+                flex-direction: column;
+            }
+
+            .jwt-part {
+                border-radius: 12px !important;
+                margin: 5px 0;
+                border: 2px solid !important;
+            }
+
+            .nav {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="nav">
+            <a href="part1-introduction.html">📚 Part 1: Introduction</a>
+            <a href="part2-jwt.html" class="active">🎫 Part 2: JWT</a>
+            <a href="part3-bcrypt.html">🔒 Part 3: Bcrypt</a>
+            <a href="part4-implementation.html">💻 Part 4: Implementation</a>
+            <a href="part5-frontend.html">🎨 Part 5: Frontend</a>
+        </nav>
+
+        <h1>🎫 Part 2: JWT Deep Dive</h1>
+        <p class="subtitle">เจาะลึกทุกรายละเอียดของ JSON Web Token</p>
+
+        <!-- What is JWT -->
+        <h2>🔍 JWT คืออะไร?</h2>
+
+        <p>
+            <strong>JWT (JSON Web Token)</strong> เป็นมาตรฐานเปิด (RFC 7519) สำหรับส่งข้อมูลระหว่าง parties
+            อย่างปลอดภัยในรูปแบบ JSON object โดยข้อมูลจะถูก digitally signed ด้วย secret key (HMAC)
+            หรือ public/private key pair (RSA หรือ ECDSA)
+        </p>
+
+        <div class="highlight">
+            <strong>💡 ข้อดีหลักของ JWT:</strong>
+            <ul>
+                <li><strong>Compact:</strong> ขนาดเล็ก ส่งผ่าน URL, POST parameter, หรือ HTTP header ได้ง่าย</li>
+                <li><strong>Self-contained:</strong> มีข้อมูลทั้งหมดที่ต้องการอยู่ในตัว ไม่ต้อง query database</li>
+                <li><strong>Stateless:</strong> Server ไม่ต้องเก็บ session ทำให้ scale ได้ง่าย</li>
+            </ul>
+        </div>
+
+        <!-- JWT Structure -->
+        <h2>🏗️ โครงสร้างของ JWT</h2>
+
+        <p>JWT ประกอบด้วย 3 ส่วน คั่นด้วยจุด (.) :</p>
+
+        <div class="jwt-visual">
+            <div class="jwt-part jwt-header-part">
+                <div class="jwt-part-title">📋 HEADER</div>
+                <p>ข้อมูล metadata เกี่ยวกับ token</p>
+                <div class="jwt-part-content">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</div>
+            </div>
+            <div class="jwt-part jwt-payload-part">
+                <div class="jwt-part-title">📦 PAYLOAD</div>
+                <p>ข้อมูลจริง (claims) ที่ต้องการส่ง</p>
+                <div class="jwt-part-content">eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4ifQ</div>
+            </div>
+            <div class="jwt-part jwt-signature-part">
+                <div class="jwt-part-title">🔏 SIGNATURE</div>
+                <p>ลายเซ็นดิจิทัลสำหรับตรวจสอบ</p>
+                <div class="jwt-part-content">SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <h3>1. Header (หัวข้อ)</h3>
+
+        <p>Header ประกอบด้วย 2 ส่วนหลัก:</p>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">JWT Header (JSON)</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>{
+  "alg": "HS256",    // Algorithm ที่ใช้เซ็น (HMAC SHA256)
+  "typ": "JWT"       // Type ของ token
+}</code></pre>
+        </div>
+
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>คำอธิบาย</th>
+                <th>ค่าที่พบบ่อย</th>
+            </tr>
+            <tr>
+                <td><code>alg</code></td>
+                <td>Algorithm ที่ใช้สร้าง signature</td>
+                <td>HS256, HS384, HS512, RS256, ES256</td>
+            </tr>
+            <tr>
+                <td><code>typ</code></td>
+                <td>Type ของ token</td>
+                <td>JWT</td>
+            </tr>
+        </table>
+
+        <div class="warning">
+            <strong>⚠️ ระวัง Algorithm:</strong>
+            <ul>
+                <li><code>HS256</code> - ใช้ symmetric key (secret เดียวกันทั้ง sign และ verify)</li>
+                <li><code>RS256</code> - ใช้ asymmetric key (private key sign, public key verify)</li>
+                <li><code>none</code> - ไม่มี signature (อันตราย! อย่าใช้)</li>
+            </ul>
+        </div>
+
+        <!-- Payload -->
+        <h3>2. Payload (ข้อมูล)</h3>
+
+        <p>Payload บรรจุ <strong>Claims</strong> ซึ่งเป็นข้อมูลเกี่ยวกับ entity (เช่น user) และ metadata เพิ่มเติม</p>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">JWT Payload (JSON)</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>{
+  // Registered Claims (มาตรฐาน)
+  "sub": "1",                        // Subject - ID ของ user
+  "iat": 1706400000,                 // Issued At - เวลาสร้าง token
+  "exp": 1706400900,                 // Expiration - เวลาหมดอายุ
+
+  // Custom Claims (กำหนดเอง)
+  "type": "access",                  // ประเภท token
+  "username": "john_doe",            // ข้อมูลเพิ่มเติม
+  "roles": ["user", "admin"]         // สิทธิ์ของ user
+}</code></pre>
+        </div>
+
+        <h4>📋 Registered Claims (มาตรฐาน RFC 7519)</h4>
+
+        <table>
+            <tr>
+                <th>Claim</th>
+                <th>ชื่อเต็ม</th>
+                <th>คำอธิบาย</th>
+            </tr>
+            <tr>
+                <td><code>iss</code></td>
+                <td>Issuer</td>
+                <td>ผู้ออก token (เช่น URL ของ auth server)</td>
+            </tr>
+            <tr>
+                <td><code>sub</code></td>
+                <td>Subject</td>
+                <td>เจ้าของ token (มักเป็น user ID)</td>
+            </tr>
+            <tr>
+                <td><code>aud</code></td>
+                <td>Audience</td>
+                <td>ผู้รับ token (เช่น API server)</td>
+            </tr>
+            <tr>
+                <td><code>exp</code></td>
+                <td>Expiration Time</td>
+                <td>เวลาหมดอายุ (Unix timestamp)</td>
+            </tr>
+            <tr>
+                <td><code>nbf</code></td>
+                <td>Not Before</td>
+                <td>เวลาที่ token จะเริ่มใช้งานได้</td>
+            </tr>
+            <tr>
+                <td><code>iat</code></td>
+                <td>Issued At</td>
+                <td>เวลาที่สร้าง token</td>
+            </tr>
+            <tr>
+                <td><code>jti</code></td>
+                <td>JWT ID</td>
+                <td>ID เฉพาะของ token (ป้องกัน replay attack)</td>
+            </tr>
+        </table>
+
+        <div class="danger">
+            <strong>🚨 ข้อควรระวัง:</strong>
+            <p>Payload ถูก encode เป็น Base64URL เท่านั้น <strong>ไม่ได้เข้ารหัส!</strong>
+            ใครก็ตามที่มี token สามารถอ่าน payload ได้ ห้ามใส่ข้อมูลลับ เช่น password, credit card</p>
+        </div>
+
+        <!-- Signature -->
+        <h3>3. Signature (ลายเซ็น)</h3>
+
+        <p>Signature ใช้ตรวจสอบว่า token ไม่ถูกแก้ไข โดยสร้างจาก:</p>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">Signature Formula</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>HMACSHA256(
+  base64UrlEncode(header) + "." + base64UrlEncode(payload),
+  secret_key
+)</code></pre>
+        </div>
+
+        <div class="mermaid">
+graph LR
+    A[Header<br/>Base64URL] --> D[Concatenate<br/>with dot]
+    B[Payload<br/>Base64URL] --> D
+    D --> E[HMAC-SHA256]
+    C[Secret Key] --> E
+    E --> F[Signature<br/>Base64URL]
+
+    style A fill:#ef4444,color:#fff
+    style B fill:#a855f7,color:#fff
+    style C fill:#f59e0b,color:#000
+    style F fill:#3b82f6,color:#fff
+        </div>
+
+        <!-- JWT Verification Flow -->
+        <h2>✅ กระบวนการตรวจสอบ JWT</h2>
+
+        <div class="mermaid">
+sequenceDiagram
+    participant Client
+    participant Server
+    participant JWT Library
+
+    Client->>Server: Request + JWT Token
+    Server->>JWT Library: Verify Token
+
+    JWT Library->>JWT Library: 1. Split token into 3 parts
+    JWT Library->>JWT Library: 2. Decode Header & Payload
+    JWT Library->>JWT Library: 3. Check 'exp' claim
+
+    alt Token Expired
+        JWT Library-->>Server: ❌ Token Expired
+        Server-->>Client: 401 Unauthorized
+    end
+
+    JWT Library->>JWT Library: 4. Recalculate Signature
+    JWT Library->>JWT Library: 5. Compare with received Signature
+
+    alt Signature Invalid
+        JWT Library-->>Server: ❌ Invalid Signature
+        Server-->>Client: 401 Unauthorized
+    end
+
+    JWT Library-->>Server: ✅ Token Valid
+    Server->>Server: Extract user info from Payload
+    Server-->>Client: 200 OK + Response
+        </div>
+
+        <!-- Access vs Refresh Token -->
+        <h2>🔑 Access Token vs Refresh Token</h2>
+
+        <div class="token-compare">
+            <div class="token-box access">
+                <h4 style="color: #10b981;">🎫 Access Token</h4>
+                <ul>
+                    <li><strong>อายุสั้น:</strong> 15 นาที - 1 ชั่วโมง</li>
+                    <li><strong>ใช้งาน:</strong> ส่งไปกับทุก API request</li>
+                    <li><strong>เก็บที่:</strong> Client (Memory, LocalStorage)</li>
+                    <li><strong>Stateless:</strong> Server ไม่ต้องเก็บ</li>
+                    <li><strong>หาก leak:</strong> ความเสียหายจำกัด (อายุสั้น)</li>
+                </ul>
+            </div>
+            <div class="token-box refresh">
+                <h4 style="color: #f59e0b;">🔄 Refresh Token</h4>
+                <ul>
+                    <li><strong>อายุยาว:</strong> 7 - 30 วัน</li>
+                    <li><strong>ใช้งาน:</strong> ขอ Access Token ใหม่เท่านั้น</li>
+                    <li><strong>เก็บที่:</strong> Client + Server Database</li>
+                    <li><strong>Stateful:</strong> Server เก็บไว้ revoke ได้</li>
+                    <li><strong>หาก leak:</strong> Revoke ได้ทันที</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>🔄 Token Refresh Flow</h3>
+
+        <div class="mermaid">
+sequenceDiagram
+    participant Client
+    participant API Server
+    participant Database
+
+    Note over Client: Access Token หมดอายุ
+
+    Client->>API Server: POST /auth/refresh<br/>{refresh_token: "..."}
+    API Server->>API Server: Decode & Verify Refresh Token
+    API Server->>Database: Check token exists & not revoked
+
+    alt Token Valid
+        Database-->>API Server: ✅ Token found, active
+        API Server->>API Server: Generate new Access Token
+        API Server->>API Server: Generate new Refresh Token
+        API Server->>Database: Save new Refresh Token<br/>Delete old Refresh Token
+        API Server-->>Client: {access_token, refresh_token}
+    else Token Invalid/Revoked
+        Database-->>API Server: ❌ Token not found or revoked
+        API Server-->>Client: 401 Unauthorized<br/>"Please login again"
+    end
+        </div>
+
+        <!-- JWT Implementation in Python -->
+        <h2>💻 การ Implement JWT ใน Python</h2>
+
+        <h3>📦 ติดตั้ง Library</h3>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">Terminal</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>pip install python-jose[cryptography]</code></pre>
+        </div>
+
+        <h3>🔐 สร้าง Access Token</h3>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">auth.py - create_access_token()</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>from datetime import datetime, timedelta
+from jose import jwt
+
+# Configuration
+SECRET_KEY = "your-secret-key-keep-it-safe"  # ใช้ key ยาว, สุ่ม
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 15
+
+def create_access_token(data: dict, expires_delta: timedelta = None) -> str:
+    """
+    สร้าง JWT Access Token
+
+    Args:
+        data: ข้อมูลที่จะใส่ใน payload (เช่น {"sub": user_id})
+        expires_delta: ระยะเวลาหมดอายุ (optional)
+
+    Returns:
+        JWT token string
+    """
+    # Copy data เพื่อไม่แก้ไข original dict
+    to_encode = data.copy()
+
+    # กำหนดเวลาหมดอายุ
+    if expires_delta:
+        expire = datetime.utcnow() + expires_delta
+    else:
+        expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+
+    # เพิ่ม claims
+    to_encode.update({
+        "exp": expire,           # Expiration time
+        "iat": datetime.utcnow(),  # Issued at
+        "type": "access"         # Token type (custom claim)
+    })
+
+    # Encode และ sign
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+    return encoded_jwt
+
+# ตัวอย่างการใช้งาน
+token = create_access_token({"sub": "123", "username": "john"})
+print(token)
+# eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMi...</code></pre>
+        </div>
+
+        <h3>🔄 สร้าง Refresh Token</h3>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">auth.py - create_refresh_token()</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>REFRESH_TOKEN_EXPIRE_DAYS = 7
+
+def create_refresh_token(data: dict, expires_delta: timedelta = None) -> tuple[str, datetime]:
+    """
+    สร้าง JWT Refresh Token
+
+    Args:
+        data: ข้อมูลที่จะใส่ใน payload
+        expires_delta: ระยะเวลาหมดอายุ (optional)
+
+    Returns:
+        Tuple ของ (token_string, expiration_datetime)
+        - expiration ใช้บันทึกลง database
+    """
+    to_encode = data.copy()
+
+    if expires_delta:
+        expire = datetime.utcnow() + expires_delta
+    else:
+        expire = datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+
+    to_encode.update({
+        "exp": expire,
+        "iat": datetime.utcnow(),
+        "type": "refresh"  # ระบุว่าเป็น refresh token
+    })
+
+    token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+    # Return ทั้ง token และ expiration time
+    # เพื่อบันทึก expiration ลง database
+    return token, expire
+
+# ตัวอย่างการใช้งาน
+refresh_token, expires_at = create_refresh_token({"sub": "123"})
+print(f"Token: {refresh_token}")
+print(f"Expires at: {expires_at}")</code></pre>
+        </div>
+
+        <h3>✅ Decode และ Verify Token</h3>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">auth.py - decode_token()</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>from jose import JWTError, jwt
+from fastapi import HTTPException, status
+
+def decode_token(token: str) -> dict:
+    """
+    Decode และ verify JWT token
+
+    Args:
+        token: JWT token string
+
+    Returns:
+        Decoded payload dictionary
+
+    Raises:
+        HTTPException: ถ้า token invalid หรือ expired
+    """
+    try:
+        # decode() จะ verify signature และ expiration อัตโนมัติ
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+        return payload
+
+    except JWTError as e:
+        # JWTError รวมถึง:
+        # - ExpiredSignatureError: token หมดอายุ
+        # - JWTClaimsError: claims ไม่ถูกต้อง
+        # - JWTError: signature ไม่ถูกต้อง
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+# ตัวอย่างการใช้งาน
+try:
+    payload = decode_token(token)
+    user_id = payload.get("sub")
+    token_type = payload.get("type")
+    print(f"User ID: {user_id}, Type: {token_type}")
+except HTTPException as e:
+    print(f"Error: {e.detail}")</code></pre>
+        </div>
+
+        <!-- FastAPI Integration -->
+        <h3>🚀 Integration กับ FastAPI</h3>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-filename">auth.py - FastAPI Dependency</span>
+                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <pre><code>from fastapi import Depends
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+
+# OAuth2 scheme - ดึง token จาก Authorization header
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),  # Auto-extract Bearer token
+    db: AsyncSession = Depends(get_db)
+) -> User:
+    """
+    FastAPI Dependency: ตรวจสอบ token และดึง user
+
+    ใช้งาน:
+        @app.get("/profile")
+        async def get_profile(user: User = Depends(get_current_user)):
+            return user
+    """
+    # 1. Decode และ verify token
+    payload = decode_token(token)
+
+    # 2. ตรวจสอบ token type
+    if payload.get("type") != "access":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token type"
+        )
+
+    # 3. ดึง user ID จาก payload
+    user_id = payload.get("sub")
+    if user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token payload"
+        )
+
+    # 4. Query user จาก database
+    result = await db.execute(
+        select(User).where(User.id == int(user_id))
+    )
+    user = result.scalar_one_or_none()
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found"
+        )
+
+    # 5. ตรวจสอบ user status
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User account is deactivated"
+        )
+
+    return user</code></pre>
+        </div>
+
+        <!-- Security Best Practices -->
+        <h2>🛡️ JWT Security Best Practices</h2>
+
+        <div class="card">
+            <div class="card-title">✅ สิ่งที่ควรทำ</div>
+            <ul>
+                <li><strong>ใช้ Secret Key ที่แข็งแกร่ง:</strong> อย่างน้อย 256 bits, สุ่มด้วย cryptographic random</li>
+                <li><strong>ตั้งเวลาหมดอายุสั้น:</strong> Access Token 15 นาที, Refresh Token 7 วัน</li>
+                <li><strong>ใช้ HTTPS เสมอ:</strong> ป้องกัน token ถูก intercept</li>
+                <li><strong>Validate ทุก claims:</strong> ตรวจสอบ exp, iat, type ทุกครั้ง</li>
+                <li><strong>เก็บ Secret Key ใน Environment Variables:</strong> อย่า hardcode</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-title">❌ สิ่งที่ไม่ควรทำ</div>
+            <ul>
+                <li><strong>อย่าใส่ข้อมูลลับใน Payload:</strong> password, credit card, secrets</li>
+                <li><strong>อย่าใช้ algorithm "none":</strong> เป็น security vulnerability</li>
+                <li><strong>อย่าเก็บ token ใน URL:</strong> จะถูก log ใน server logs, browser history</li>
+                <li><strong>อย่าใช้ Secret Key ซ้ำ:</strong> แต่ละ environment ควรมี key ต่างกัน</li>
+                <li><strong>อย่า trust client-side expiration check:</strong> ต้อง verify ที่ server เสมอ</li>
+            </ul>
+        </div>
+
+        <div class="success">
+            <strong>💡 Pro Tip - Generate Secure Secret Key:</strong>
+            <div class="code-container" style="margin-top: 15px;">
+                <div class="code-header">
+                    <span class="code-filename">Python - Generate Secret Key</span>
+                    <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+                </div>
+                <pre><code>import secrets
+
+# สร้าง secret key 256 bits (32 bytes) แบบ hex
+secret_key = secrets.token_hex(32)
+print(secret_key)
+# ตัวอย่าง: a1b2c3d4e5f6...
+
+# หรือใช้ URL-safe base64
+secret_key = secrets.token_urlsafe(32)
+print(secret_key)
+# ตัวอย่าง: AbCdEfGh...</code></pre>
+            </div>
+        </div>
+
+        <!-- Common JWT Attacks -->
+        <h2>⚔️ การโจมตี JWT ที่พบบ่อย</h2>
+
+        <div class="card">
+            <div class="card-title">🔓 1. Algorithm Confusion Attack</div>
+            <p>Attacker เปลี่ยน algorithm จาก RS256 เป็น HS256 แล้วใช้ public key เป็น secret</p>
+            <p><strong>ป้องกัน:</strong> Whitelist algorithms ที่ยอมรับ ไม่ใช้ algorithm จาก header โดยตรง</p>
+            <div class="code-container">
+                <div class="code-header">
+                    <span class="code-filename">Prevention</span>
+                    <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+                </div>
+                <pre><code># ❌ อันตราย - ใช้ algorithm จาก header
+jwt.decode(token, key)
+
+# ✅ ปลอดภัย - ระบุ algorithms ที่ยอมรับ
+jwt.decode(token, key, algorithms=["HS256"])</code></pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🔓 2. Token Hijacking</div>
+            <p>Attacker ขโมย token จาก XSS, man-in-the-middle, หรือ insecure storage</p>
+            <p><strong>ป้องกัน:</strong></p>
+            <ul>
+                <li>ใช้ HTTPS ตลอด</li>
+                <li>เก็บ token ใน httpOnly cookie หรือ memory (ไม่ใช่ localStorage)</li>
+                <li>ใช้ CSP และป้องกัน XSS</li>
+                <li>ตั้ง expiration time สั้น</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🔓 3. Brute Force Secret Key</div>
+            <p>Attacker พยายามเดา secret key โดยทดลองหลายๆ ค่า</p>
+            <p><strong>ป้องกัน:</strong></p>
+            <ul>
+                <li>ใช้ secret key ที่ยาวและสุ่ม (อย่างน้อย 256 bits)</li>
+                <li>ใช้ asymmetric algorithm (RS256) สำหรับ public-facing APIs</li>
+            </ul>
+        </div>
+
+        <!-- Navigation -->
+        <div class="page-nav">
+            <a href="part1-introduction.html">← Part 1: Introduction</a>
+            <a href="part3-bcrypt.html">Part 3: Bcrypt →</a>
+        </div>
+
+        <footer class="footer">
+            <p>FastAPI Authentication Documentation | Part 2: JWT Deep Dive</p>
+            <p>สร้างด้วย ❤️ สำหรับนักพัฒนาไทย</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#10b981',
+                primaryTextColor: '#e4e4e7',
+                primaryBorderColor: '#334155',
+                lineColor: '#64748b',
+                secondaryColor: '#1e293b',
+                tertiaryColor: '#0f172a'
+            }
+        });
+
+        // Copy code function
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-container').querySelector('code');
+            const text = codeBlock.textContent;
+
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = '✅ Copied!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.textContent = '📋 Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                button.textContent = '❌ Error';
+            });
+        }
+    </script>
+</body>
+</html>

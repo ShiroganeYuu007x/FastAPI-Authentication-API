@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - FastAPI Auth</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                🔐 FastAPI Auth
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="security.html" class="nav-link">Security Demo</a>
+                <div id="authLinks" class="nav-auth">
+                    <a href="login.html" class="nav-link">Login</a>
+                    <a href="register.html" class="btn-nav active">Register</a>
+                </div>
+                <div id="userLinks" class="nav-auth" style="display: none;">
+                    <a href="dashboard.html" class="nav-link">Dashboard</a>
+                    <button onclick="handleLogout()" class="btn-nav btn-logout">Logout</button>
+                </div>
+            </div>
+            <button class="nav-toggle" onclick="toggleMobileNav()">☰</button>
+        </div>
+    </nav>
+
+    <!-- Register Section -->
+    <section class="auth-section">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>🚀 Create Account</h1>
+                    <p>สร้างบัญชีใหม่เพื่อเริ่มต้นใช้งาน</p>
+                </div>
+
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" placeholder="johndoe" required minlength="3">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="••••••••" required minlength="8">
+                        <div class="password-requirements">
+                            <p>Password ต้องมี:</p>
+                            <ul id="passwordChecklist">
+                                <li id="req-length" class="invalid">อย่างน้อย 8 ตัวอักษร</li>
+                                <li id="req-upper" class="invalid">ตัวพิมพ์ใหญ่ (A-Z)</li>
+                                <li id="req-lower" class="invalid">ตัวพิมพ์เล็ก (a-z)</li>
+                                <li id="req-digit" class="invalid">ตัวเลข (0-9)</li>
+                                <li id="req-special" class="invalid">อักขระพิเศษ (!@#$%^&*)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div id="errorMessage" class="message error" style="display: none;"></div>
+                    <div id="successMessage" class="message success" style="display: none;"></div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        Register
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>มีบัญชีแล้ว? <a href="login.html">Login</a></p>
+                </div>
+            </div>
+
+            <div class="auth-info">
+                <h3>🔐 Security First</h3>
+                <ul>
+                    <li>Password จะถูก hash ด้วย bcrypt</li>
+                    <li>ไม่เก็บ password เป็น plain text</li>
+                    <li>Email validation ป้องกันข้อมูลผิดพลาด</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/shared.js"></script>
+    <script>
+        // Redirect if already logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            redirectIfLoggedIn();
+        });
+
+        // Password validation
+        const passwordInput = document.getElementById('password');
+        passwordInput.addEventListener('input', () => {
+            const password = passwordInput.value;
+
+            document.getElementById('req-length').className = password.length >= 8 ? 'valid' : 'invalid';
+            document.getElementById('req-upper').className = /[A-Z]/.test(password) ? 'valid' : 'invalid';
+            document.getElementById('req-lower').className = /[a-z]/.test(password) ? 'valid' : 'invalid';
+            document.getElementById('req-digit').className = /[0-9]/.test(password) ? 'valid' : 'invalid';
+            document.getElementById('req-special').className = /[!@#$%^&*(),.?":{}|<>]/.test(password) ? 'valid' : 'invalid';
+        });
+
+        // Register form handler
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            try {
+                const { ok, data } = await apiCall('/auth/register', {
+                    method: 'POST',
+                    noAuth: true,
+                    body: JSON.stringify({ email, username, password })
+                });
+
+                if (ok) {
+                    successDiv.textContent = 'Registration successful! Redirecting to login...';
+                    successDiv.style.display = 'block';
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    errorDiv.textContent = data.detail || 'Registration failed. Please try again.';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (e) {
+                errorDiv.textContent = 'Connection error. Please check if the server is running.';
+                errorDiv.style.display = 'block';
+            }
+        });
+
+        function toggleMobileNav() {
+            const navLinks = document.querySelector('.nav-links');
+            navLinks.classList.toggle('active');
+        }
+    </script>
+</body>
+
+</html>
